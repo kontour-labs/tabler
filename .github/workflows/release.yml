@@ -4,10 +4,10 @@
 #
 #   check    asks npm for Tabler's latest release and stops if it is already
 #            tagged here. Ten seconds, no checkout: this is all a quiet week costs.
-#   release  pins it in gradle.properties and commits and tags that locally;
-#            draws the icons that need it with Compose and with Chrome and
-#            compares them (`visual-check/`); and only then pushes, builds all
-#            six targets, publishes to maven.kontour.io, and writes a GitHub
+#   release  pins it in gradle.properties and the README, and commits and tags
+#            that locally; draws the icons that need it with Compose and with
+#            Chrome and compares them (`visual-check/`); and only then pushes,
+#            builds all six targets, publishes to maven.kontour.io, and writes a GitHub
 #            release listing the icons added, redrawn and removed.
 #
 # ### The visual check
@@ -177,6 +177,12 @@ jobs:
             exit 1
           fi
           sed -i "s|^tabler\.version=.*|tabler.version=$VERSION|; s|^tabler\.integrity=.*|tabler.integrity=$INTEGRITY|" gradle.properties
+          # The README's install lines, and its example of what a version means. Not worth stopping a release for.
+          number='[0-9]+(\.[0-9]+)+'
+          sed -i -E "s/(io\.kontour:tabler-icons-[a-z]+:)$number/\1$VERSION/; s/so $number has the icons of Tabler $number/so $VERSION has the icons of Tabler $VERSION/" README.md
+          if [ "$(grep -oF "$VERSION" README.md | wc -l)" -lt 4 ]; then
+            echo "::warning::The README doesn't say $VERSION everywhere it should. Were its install lines reworded?"
+          fi
           git diff
 
           git config user.name 'github-actions[bot]'

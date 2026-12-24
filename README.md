@@ -40,9 +40,9 @@ In a multiplatform project, add the icons to `commonMain`. In an Android app, ad
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("io.kontour:tabler-icons-outline:3.57.0")
+            implementation("io.kontour:tabler-icons-outline:3.61.0")
             // Only if you use filled icons.
-            implementation("io.kontour:tabler-icons-filled:3.57.0")
+            implementation("io.kontour:tabler-icons-filled:3.61.0")
         }
     }
 }
@@ -68,7 +68,7 @@ import io.kontour.icons.tabler.outline.Star
 
 ## Versions
 
-The version is Tabler's own, so 3.57.0 has the icons of Tabler 3.57.0. A fourth number, as in 3.51.0.1, is the same
+The version is Tabler's own, so 3.61.0 has the icons of Tabler 3.61.0. A fourth number, as in 3.51.0.1, is the same
 icons with a fix from us. We check for a new Tabler release every Monday.
 
 Tabler sometimes renames or removes an icon. The [release notes](https://github.com/kontour-labs/tabler/releases) list

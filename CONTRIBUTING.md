@@ -9,7 +9,8 @@ and asks npm for Tabler's latest release. If that release is already tagged here
 the job ends after about ten seconds. If it isn't, the workflow does this:
 
 1. Pins it in [`gradle.properties`](gradle.properties): `tabler.version`, and
-   `tabler.integrity`, npm's checksum of the tarball. Commits that and tags it
+   `tabler.integrity`, npm's checksum of the tarball. Puts the version in the
+   README's install lines too. Commits both files and tags the commit
    `v<version>`, locally for now.
 2. Runs the [visual check](#the-visual-check) on the icons Tabler added
    or redrew since the last release. If the code that draws the icons has changed
