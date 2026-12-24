@@ -56,6 +56,9 @@ An icon's name is Tabler's, without the hyphens and with each word capitalised. 
 `Tabler.Outline.ArrowBigUp`, and `a-b-2` is `Tabler.Outline.AB2`. You can search the icons at
 [tabler.io/icons](https://tabler.io/icons).
 
+A name that starts with a digit has an underscore in front, because a Kotlin name can't start with a digit. `12-hours` is
+`Tabler.Outline._12Hours`.
+
 A filled icon has the same name in another package. If a file uses both versions, rename one as you import it:
 
 ```kotlin

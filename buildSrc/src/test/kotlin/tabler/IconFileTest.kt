@@ -73,7 +73,52 @@ class IconFileTest {
         assertEquals("AB2", Icons.propertyName("a-b-2"))
         assertEquals("Brand4chan", Icons.propertyName("brand-4chan"))
         assertEquals("ArrowBigUpLine", Icons.propertyName("arrow-big-up-line"))
-        assertFailsWith<IllegalArgumentException> { Icons.propertyName("2fa") }
+    }
+
+    @Test
+    fun `a name that starts with a digit gets an underscore`() {
+        // Every one Tabler 3.61.0 has.
+        val names = mapOf(
+            "12-hours" to "_12Hours",
+            "123" to "_123",
+            "24-hours" to "_24Hours",
+            "2fa" to "_2fa",
+            "360" to "_360",
+            "360-view" to "_360View",
+            "3d-cube-sphere" to "_3dCubeSphere",
+            "3d-cube-sphere-off" to "_3dCubeSphereOff",
+            "3d-rotate" to "_3dRotate",
+        )
+        assertEquals(names, names.mapValues { (name, _) -> Icons.propertyName(name) })
+        // The same drawings, under the names they have had for longer.
+        assertEquals("Hours12", Icons.propertyName("hours-12"))
+        assertEquals("Rotate3d", Icons.propertyName("rotate-3d"))
+
+        val file = IconFile.build(Icons.fromNodes("12-hours", abc, Style.Outline), Style.Outline, "p")
+        assertEquals("_12Hours", file.name)
+        val text = file.toString()
+        // Bare, not in backticks, which would have to be typed in every import.
+        assertTrue("public val Tabler.Outline._12Hours: ImageVector" in text, text)
+        assertTrue("get() = __12Hours ?: tablerIcon(\"12-hours\"," in text, text)
+        assertTrue("private var __12Hours: ImageVector? = null" in text, text)
+    }
+
+    @Test
+    fun `a name that makes no identifier still fails`() {
+        listOf("", "_abc", "a.b", "2fa+").forEach { name ->
+            assertFailsWith<IllegalArgumentException>(name) { Icons.propertyName(name) }
+        }
+    }
+
+    @Test
+    fun `two icons that would share a file fail, naming both`() {
+        fun icons(vararg names: String) = names.map { Icons.fromNodes(it, abc, Style.Outline) }
+        Icons.requireDistinct(icons("12-hours", "hours-12", "3d-rotate", "rotate-3d"))
+        // The same name, and names that differ only in case.
+        listOf("a-b2" to "a-b-2", "3-d" to "3d").forEach { (one, other) ->
+            val error = assertFailsWith<IllegalArgumentException> { Icons.requireDistinct(icons(one, "abc", other)) }
+            assertTrue("`$one`" in error.message.orEmpty() && "`$other`" in error.message.orEmpty(), error.message)
+        }
     }
 
     @Test

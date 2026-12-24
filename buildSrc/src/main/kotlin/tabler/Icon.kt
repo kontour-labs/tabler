@@ -43,13 +43,33 @@ internal object Icons {
     /**
      * `a-b-2` → `AB2`, `brand-4chan` → `Brand4chan`: each part capitalised, as
      * composables' icons are, so a migration is a change of import only.
+     *
+     * A Kotlin name can't start with a digit, so one that would gets an
+     * underscore: `12-hours` → `_12Hours`. It is what Material's icons do
+     * (`_3dRotation`). No other name starts with one, so it can't meet another
+     * icon's. The visual check and the release notes repeat this rule
+     * (`VisualCheck.kt`, `release-notes.sh`): change them together.
      */
     fun propertyName(name: String): String {
-        val property = name.split('-').joinToString("") { part -> part.replaceFirstChar(Char::uppercaseChar) }
-        require(Regex("[A-Z][A-Za-z0-9]*").matches(property)) {
+        val joined = name.split('-').joinToString("") { part -> part.replaceFirstChar(Char::uppercaseChar) }
+        val property = if (joined.firstOrNull() in '0'..'9') "_$joined" else joined
+        require(Regex("([A-Z]|_[0-9])[A-Za-z0-9]*").matches(property)) {
             "Tabler icon `$name` does not make a Kotlin identifier (got `$property`)."
         }
         return property
+    }
+
+    /**
+     * Fails if two icons would share a file. `a-b2` and `a-b-2` are both `AB2`,
+     * and one would be written over the other without a word. Case is ignored
+     * because macOS and Windows ignore it in a file's name, and so in a class's.
+     */
+    fun requireDistinct(icons: List<Icon>) {
+        val clashes = icons.groupBy { it.property.lowercase() }.values.filter { it.size > 1 }
+        require(clashes.isEmpty()) {
+            "Tabler icons whose Kotlin names clash: " +
+                clashes.joinToString("; ") { clash -> clash.joinToString { "`${it.name}` (`${it.property}`)" } }
+        }
     }
 
     /**

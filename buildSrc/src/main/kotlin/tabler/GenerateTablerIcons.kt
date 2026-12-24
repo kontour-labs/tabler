@@ -81,6 +81,7 @@ abstract class GenerateTablerIcons : DefaultTask() {
         @Suppress("UNCHECKED_CAST")
         val nodes = JsonSlurper().parse(json, "UTF-8") as Map<String, List<*>>
         val icons = nodes.keys.sorted().map { name -> Icons.fromNodes(name, nodes.getValue(name), style) }
+        Icons.requireDistinct(icons)
 
         fileSystem.delete { delete(sourceDir, fixtureDir) }
         val sources = sourceDir.get().asFile

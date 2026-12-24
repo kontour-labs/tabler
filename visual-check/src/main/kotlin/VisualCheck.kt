@@ -145,10 +145,11 @@ fun ourImage(ours: File, style: String, name: String): BufferedImage {
     return render(load(style, name)).also { ImageIO.write(it, "png", file) }
 }
 
-/** `Tabler.Outline.Abc` is `AbcKt.getAbc(Tabler.Outline)` to the JVM. */
+/** `Tabler.Outline.Abc` is `AbcKt.getAbc(Tabler.Outline)` to the JVM. Named as the generator's `Icons.propertyName` does. */
 fun load(style: String, name: String): ImageVector {
     val receiver: Any = if (style == "outline") Tabler.Outline else Tabler.Filled
     val property = name.split('-').joinToString("") { it.replaceFirstChar(Char::uppercaseChar) }
+        .let { if (it.first().isDigit()) "_$it" else it }
     return Class.forName("io.kontour.icons.tabler.$style.${property}Kt")
         .getMethod("get$property", receiver.javaClass).invoke(null, receiver) as ImageVector
 }

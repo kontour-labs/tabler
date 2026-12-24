@@ -24,6 +24,7 @@ list() {
   awk -F- -v set="$set" '{
     name = ""
     for (i = 1; i <= NF; i++) name = name toupper(substr($i, 1, 1)) substr($i, 2)
+    if (name ~ /^[0-9]/) name = "_" name  # as `Icons.propertyName` in buildSrc does
     printf "- `Tabler.%s.%s` (`%s`)\n", set, name, $0
   }'
 }
