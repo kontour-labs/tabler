@@ -1,6 +1,7 @@
 import org.gradle.api.Project
 import org.gradle.api.publish.PublishingExtension
 import org.gradle.api.publish.maven.MavenPublication
+import org.gradle.api.tasks.bundling.AbstractArchiveTask
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.withType
 
@@ -38,6 +39,12 @@ import org.gradle.kotlin.dsl.withType
  * another, so it fails before anything is uploaded — a release is never
  * replaced (the upload refuses a version already there), and the check costs
  * a string comparison.
+ *
+ * ### The licence
+ *
+ * Every archive carries `LICENSE`, because MIT asks for it with every copy of the
+ * icons. It goes in a folder named after the module: an app that merges its jars
+ * into one stops at two files with the same path.
  *
  * Everything is read through `providers`, never `System.getenv`: the
  * configuration cache is on, and a direct environment read at configuration
@@ -80,6 +87,12 @@ fun Project.kontourPublishing(displayName: String, summary: String) {
         // Captured above, at configuration time: a `doLast` that read `project`
         // would hold the project reference and break the configuration cache.
         doLast { println(coordinate) }
+    }
+
+    val legal = "META-INF/$group.$name"
+    val licence = rootProject.layout.projectDirectory.file("LICENSE")
+    tasks.withType<AbstractArchiveTask>().configureEach {
+        from(licence) { into(legal) }
     }
 
     extensions.configure<PublishingExtension> {
